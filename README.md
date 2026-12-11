@@ -27,7 +27,7 @@ finopsflow/
 └── .gitignore               # Excludes virtual environments, local Parquet datasets, and DuckDB files
 
 # 1. Install dependencies
-pip install numpy pandas pyarrow duckdb dbt-duckdb scikit-learn plotly
+pip install -r requirements.txt
 
 # 2. Generate mock AWS CUR and Azure billing Parquet files
 python generate_billing.py --rows 5000000 --out data/raw
