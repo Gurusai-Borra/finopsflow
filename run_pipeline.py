@@ -1,8 +1,27 @@
+import argparse
 from pathlib import Path
 import subprocess
 import sys
 import time
+import webbrowser
 import duckdb
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run the FinOpsFlow cloud cost intelligence pipeline and DuckDB checks."
+    )
+    parser.add_argument(
+        "--skip-billing",
+        action="store_true",
+        help="Skip raw billing generation and FOCUS 1.0 normalization.",
+    )
+    parser.add_argument(
+        "--open-dashboard",
+        action="store_true",
+        help="Open dashboard/finopsflow_dashboard.html in the default browser after completion.",
+    )
+    return parser.parse_args()
 
 
 def run_step(label: str, args: list[str]) -> float:
@@ -82,19 +101,24 @@ def validate_duckdb(db_path: Path) -> dict[str, object]:
 
 
 def main() -> None:
+    args = parse_args()
     pipeline_start = time.perf_counter()
-    steps = [
+
+    billing_steps = [
         ("Generate Raw Billing", ["generate_billing.py"]),
         ("FOCUS 1.0 Normalization", ["finopsflow_pipeline.py", "normalize"]),
+    ]
+    downstream_steps = [
         ("Generate User Telemetry", ["generate_telemetry.py"]),
         ("Build Unit Economics", ["build_unit_economics.py"]),
         ("Detect Cost Anomalies", ["detect_anomalies.py"]),
         ("Build Plotly Dashboard", ["dashboard/build_dashboard.py"]),
     ]
+    steps = downstream_steps if args.skip_billing else billing_steps + downstream_steps
 
     timings: list[tuple[str, float]] = []
-    for label, args in steps:
-        elapsed = run_step(label, args)
+    for label, cmd_args in steps:
+        elapsed = run_step(label, cmd_args)
         timings.append((label, elapsed))
 
     print("\n--- Running: DuckDB Data Quality Checks ---")
@@ -109,6 +133,11 @@ def main() -> None:
     print(f"  {'Total Effective Cost':<26} ${metrics['total_spend']:,.2f}")
     print(f"  {'Flagged Anomaly Days':<26} {metrics['anomaly_days']} / {metrics['total_anomaly_rows']}")
     print("[OK] All pipeline stages and DuckDB validations passed.")
+
+    if args.open_dashboard:
+        dashboard_path = Path("dashboard/finopsflow_dashboard.html").resolve()
+        print(f"Opening dashboard: {dashboard_path}")
+        webbrowser.open(dashboard_path.as_uri())
 
 
 if __name__ == "__main__":
