@@ -1,0 +1,29 @@
+name: FinOpsFlow Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest duckdb
+      - name: Run CLI help smoke check
+        run: python run_pipeline.py --help
+      - name: Run pytest if database is present
+        run: |
+          if [ -f finopsflow.duckdb ]; then
+            pytest -v
+          else
+            echo "finopsflow.duckdb is gitignored; skipping DB-backed pytest in CI."
+          fi
