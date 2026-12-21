@@ -61,3 +61,11 @@ Activate your virtual environment and run the full pipeline from the repository 
 .venv\Scripts\Activate.ps1
 python run_pipeline.py
 
+[![FinOpsFlow Tests](https://github.com/Gurusai-Borra/finopsflow/actions/workflows/tests.yml/badge.svg)](https://github.com/Gurusai-Borra/finopsflow/actions/workflows/tests.yml)
+
+## CLI Usage
+
+Run the full pipeline:
+
+```bash
+python run_pipeline.py
