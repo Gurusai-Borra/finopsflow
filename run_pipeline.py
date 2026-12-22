@@ -6,6 +6,8 @@ import time
 import webbrowser
 import duckdb
 
+from export_reports import export_reports
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -133,6 +135,9 @@ def main() -> None:
     print(f"  {'Total Effective Cost':<26} ${metrics['total_spend']:,.2f}")
     print(f"  {'Flagged Anomaly Days':<26} {metrics['anomaly_days']} / {metrics['total_anomaly_rows']}")
     print("[OK] All pipeline stages and DuckDB validations passed.")
+
+    summary_path, anomalies_path = export_reports()
+    print(f"Exported reports: {summary_path}, {anomalies_path}")
 
     if args.open_dashboard:
         dashboard_path = Path("dashboard/finopsflow_dashboard.html").resolve()
