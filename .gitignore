@@ -156,7 +156,6 @@ cython_debug/
 # FinOpsFlow generated datasets, local databases & HTML outputs
 data/
 output/
-dbt_project/
 *.parquet
 *.duckdb
 *.duckdb.wal
