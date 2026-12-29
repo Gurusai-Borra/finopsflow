@@ -1,0 +1,19 @@
+﻿version: 2
+
+sources:
+  - name: finops_raw
+    schema: main
+    tables:
+      - name: raw_telemetry_dau
+        description: "Daily Active Users telemetry split into free and premium tiers"
+        columns:
+          - name: date
+            tests:
+              - not_null
+              - unique
+          - name: free_users
+            tests:
+              - not_null
+          - name: premium_users
+            tests:
+              - not_null
