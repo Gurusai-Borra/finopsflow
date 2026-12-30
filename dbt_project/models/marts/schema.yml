@@ -1,0 +1,33 @@
+﻿version: 2
+
+models:
+  - name: fct_unit_economics_day
+    description: "Daily billing joined with free/premium DAU telemetry and weighted unit economics (1x free, 3x premium)."
+    columns:
+      - name: billing_date
+        tests:
+          - not_null
+      - name: billing_account
+        tests:
+          - not_null
+      - name: provider_name
+        tests:
+          - not_null
+      - name: service_category
+        tests:
+          - not_null
+      - name: total_effective_cost
+        tests:
+          - not_null
+      - name: free_users
+        tests:
+          - not_null
+      - name: premium_users
+        tests:
+          - not_null
+      - name: total_active_users
+        tests:
+          - not_null
+      - name: has_telemetry_match
+        tests:
+          - not_null
